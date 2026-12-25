@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "llw-saas",
+    "name": "LifeLog Watch",
     "slug": "llw-saas",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,11 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "@react-native-community/datetimepicker",
+      "expo-sharing"
+    ]
   }
 }
