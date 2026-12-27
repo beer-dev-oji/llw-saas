@@ -1,8 +1,9 @@
 {
   "expo": {
-    "name": "LifeLog Watch",
+    "name": "LifeLogWatch",
     "slug": "llw-saas",
     "version": "1.0.0",
+    "scheme": "llw",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -23,7 +24,8 @@
     },
     "plugins": [
       "@react-native-community/datetimepicker",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-router"
     ]
   }
 }
