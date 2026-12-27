@@ -27,13 +27,17 @@ import { DbWeeklyGoal, DbCustomCategory } from './src/types';
 import { JEED_DEFAULT_CATEGORIES } from './src/constants/theme';
 
 // コンポーネント群
+// --- ビューコンポーネント ---
+import { PublicLandingSection } from './src/components/views/PublicLandingSection';
 import { ActiveBar } from './src/components/views/ActiveBar';
 import { TimelineItem } from './src/components/views/TimelineItem';
 import { DayTimeBarView } from './src/components/views/DayTimeBarView';
 
+// --- モーダルコンポーネント ---
 import { ConfirmModal } from './src/components/common/ConfirmModal';
 import { BaseModal } from './src/components/common/BaseModal';
 
+// --- 各種モーダル ---
 import { TweetModal } from './src/components/modals/TweetModal';
 import { StartTaskModal } from './src/components/modals/StartTaskModal';
 import { FinishTaskModal } from './src/components/modals/FinishTaskModal';
@@ -956,6 +960,9 @@ export default function App() {
                   <Text style={styles.forgotText}>パスワードをお忘れですか？</Text>
                 </TouchableOpacity>
               </View>
+              
+              {/* 未ログイン時でもサービス説明と規約が読めるLPセクション */}
+              <PublicLandingSection />
             </ScrollView>
           </KeyboardAvoidingView>
         ) : (
