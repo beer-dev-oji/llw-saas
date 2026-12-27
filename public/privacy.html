@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プライバシーポリシー - LifeLog Watch</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7;
+            color: #1e293b;
+            background: #f8fafc;
+            margin: 0;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 32px 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        h1 {
+            font-size: 20px;
+            color: #0f172a;
+            border-bottom: 2px solid #0288d1;
+            padding-bottom: 8px;
+            margin-top: 0;
+        }
+
+        h2 {
+            font-size: 15px;
+            color: #334155;
+            margin-top: 24px;
+        }
+
+        p,
+        li {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        .footer {
+            margin-top: 32px;
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>プライバシーポリシー</h1>
+        <p>LifeLog Watch（以下「本サービス」）は、ユーザーのプライバシーを尊重し、個人情報の保護に最大限の配慮を行っています。本ポリシーでは、取得する情報とその利用目的について定めます。</p>
+
+        <h2>1. 取得する情報</h2>
+        <ul>
+            <li><strong>アカウント認証情報：</strong> メールアドレス、認証プロバイダー（Google等）から提供される識別子・表示名。</li>
+            <li><strong>ライフログ・利用データ：</strong> 活動記録（タスク名、日時、カテゴリ）、体調・気分観測データ、つぶやき・メモ。</li>
+        </ul>
+
+        <h2>2. 氏名情報の不保持（防弾設計）</h2>
+        <p>生活リズム表（JEED様式）出力時に入力される「提出者氏名」は、一時的なメモリ上にのみ保持され、データベースやサーバーには一切保存・永続化されません。</p>
+
+        <h2>3. 利用目的</h2>
+        <ul>
+            <li>本サービスの提供、認証、および機能の正常な稼働のため</li>
+            <li>生活リズム表（Excel/PDF）の自動生成のため</li>
+            <li>サービスの改善、不具合調査、セキュリティ保護のため</li>
+        </ul>
+
+        <h2>4. 外部サービスの利用とデータ管理</h2>
+        <p>本サービスはデータベースおよび認証基盤として「Supabase（PostgreSQL / AWS東京リージョン）」を利用しています。全データは行単位セキュリティ（Row Level Security:
+            RLS）により厳格に隔離され、他者が閲覧することは物理的に不可能です。</p>
+
+        <h2>5. データの削除（退会）</h2>
+        <p>ユーザーはアプリ内の設定よりログアウトできるほか、登録データの削除やアカウント抹消を希望する場合はサポート窓口までご連絡いただくことで、速やかに全データを完全削除いたします。</p>
+
+        <div class="footer">
+            制定日：2026年12月25日<br>
+            LifeLog Watch PJ 運営事務局
+        </div>
+    </div>
+</body>
+
+</html>

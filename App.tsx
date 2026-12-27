@@ -763,6 +763,34 @@ export default function App() {
       setIsResetSending(false);
     }
   };
+
+  // Googleログインハンドラー（Web環境はカレントオリジンへリダイレクト）
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    try {
+      const redirectTo =
+        Platform.OS === 'web' && typeof window !== 'undefined'
+          ? window.location.origin
+          : undefined;
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        },
+      });
+
+      if (error) {
+        setAuthError(error.message);
+      }
+    } catch (e: any) {
+      setAuthError(e.message || 'Google認証中にエラーが発生しました');
+    }
+  };
   
   // --- レンダリング ---
   if (loading) {
@@ -852,7 +880,7 @@ export default function App() {
         )}
 
         {!session ? (
-          // --- 洗練されたログイン画面（キーボード被り防止＆大文字防止） ---
+          // ログイン画面
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={{ flex: 1 }}
@@ -866,6 +894,20 @@ export default function App() {
                 <Text style={styles.authSubTitle}>生活リズムと心のタイムライン (SaaS版)</Text>
                 {authError ? <Text style={styles.errorText}>⚠️ {authError}</Text> : null}
 
+                {/* ◀ Googleアカウントでログインボタン */}
+                <TouchableOpacity style={styles.googleBtn} activeOpacity={0.85} onPress={handleGoogleSignIn}>
+                  <Text style={styles.googleIcon}>G</Text>
+                  <Text style={styles.googleBtnText}>Googleアカウントでログイン / 新規登録</Text>
+                </TouchableOpacity>
+
+                {/* ◀ 区切り線 */}
+                <View style={styles.dividerRow}>
+                  <View style={styles.dividerLine} />
+                  <Text style={styles.dividerText}>またはメールアドレスで</Text>
+                  <View style={styles.dividerLine} />
+                </View>
+
+                {/* メールアドレス入力フォーム */}
                 <Text style={styles.inputLabel}>メールアドレス</Text>
                 <TextInput
                   style={styles.authInput}
@@ -878,6 +920,7 @@ export default function App() {
                   keyboardType="email-address"
                 />
 
+                {/* パスワード入力フォーム */}
                 <Text style={styles.inputLabel}>パスワード (6文字以上)</Text>
                 <TextInput
                   style={styles.authInput}
@@ -1584,5 +1627,49 @@ const styles = StyleSheet.create({
   },
   miniFabIcon: {
     fontSize: 22,
+  },
+  // Googleログインボタン
+  googleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff',
+    borderWidth: 1.5,
+    borderColor: '#cbd5e1',
+    borderRadius: 8,
+    height: 46,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+    gap: 10,
+  },
+  googleIcon: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#4285F4', // Google Blue
+  },
+  googleBtnText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#1e293b',
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+    gap: 8,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#e2e8f0',
+  },
+  dividerText: {
+    fontSize: 11,
+    color: '#94a3b8',
+    fontWeight: '600',
   },
 });
