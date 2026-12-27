@@ -940,10 +940,74 @@ export default function App() {
           // --- 1. ログイン画面 ＆ LP ---
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
             <ScrollView contentContainerStyle={styles.authScrollContent} keyboardShouldPersistTaps="handled">
-              {/* 既存のログインカードとPublicLandingSection */}
+              {/* ログイン・新規登録カード */}
               <View style={styles.authCard}>
-                {/* ... */}
+                <Text style={styles.authTitle}>🔐 LifeLog Watch</Text>
+                <Text style={styles.authSubTitle}>生活リズムと心のタイムライン (SaaS版)</Text>
+                {authError ? <Text style={styles.errorText}>⚠️ {authError}</Text> : null}
+
+                {/* Googleでログインボタン */}
+                <TouchableOpacity style={styles.googleBtn} activeOpacity={0.85} onPress={handleGoogleSignIn}>
+                  <Text style={styles.googleIcon}>G</Text>
+                  <Text style={styles.googleBtnText}>Googleアカウントでログイン / 新規登録</Text>
+                </TouchableOpacity>
+
+                {/* 区切り線 */}
+                <View style={styles.dividerRow}>
+                  <View style={styles.dividerLine} />
+                  <Text style={styles.dividerText}>またはメールアドレスで</Text>
+                  <View style={styles.dividerLine} />
+                </View>
+
+                <Text style={styles.inputLabel}>メールアドレス</Text>
+                <TextInput
+                  style={styles.authInput}
+                  placeholder="name@example.com"
+                  placeholderTextColor="#94a3b8"
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                />
+
+                <Text style={styles.inputLabel}>パスワード (6文字以上)</Text>
+                <TextInput
+                  style={styles.authInput}
+                  placeholder="••••••••"
+                  placeholderTextColor="#94a3b8"
+                  value={password}
+                  onChangeText={setPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  secureTextEntry
+                  returnKeyType="go"
+                  onSubmitEditing={handleSignIn}
+                />
+
+                {/* ログイン・新規登録ボタン */}
+                <View style={styles.authBtnRow}>
+                  <TouchableOpacity style={[styles.authBtn, styles.loginBtn]} onPress={handleSignIn}>
+                    <Text style={styles.btnText}>ログイン</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.authBtn, styles.signupBtn]} onPress={handleSignUp}>
+                    <Text style={styles.btnText}>新規登録</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* パスワードリセットボタン */}
+                <TouchableOpacity
+                  style={styles.forgotBtn}
+                  onPress={() => {
+                    setResetEmail(email);
+                    setIsResetModalVisible(true);
+                  }}
+                >
+                  <Text style={styles.forgotText}>パスワードをお忘れですか？</Text>
+                </TouchableOpacity>
               </View>
+
+              {/* 未ログイン時でもサービス説明と規約が読めるLPセクション */}
               <PublicLandingSection />
             </ScrollView>
           </KeyboardAvoidingView>
