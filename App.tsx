@@ -155,6 +155,13 @@ export default function App() {
   const [newPassword, setNewPassword] = useState('');
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
+  // 新パスワード設定を中断した時の強制ログアウト処理
+  const handleCancelUpdatePassword = async () => {
+    setIsUpdatePasswordModalVisible(false);
+    setNewPassword('');
+    await supabase.auth.signOut(); // ◀ トークンを破棄してログイン画面に戻す！
+  };
+
   // トースト表示関数
   const showToast = (message: string) => {
     setToastMessage(message);
@@ -1278,7 +1285,7 @@ export default function App() {
         {/* パスワード更新モーダル（BaseModalを流用） */}
         <BaseModal
           visible={isUpdatePasswordModalVisible}
-          onClose={() => setIsUpdatePasswordModalVisible(false)}
+          onClose={handleCancelUpdatePassword} // ◀ ✕ボタンでも強制ログアウト
           title="🔒 新しいパスワードの設定"
           subtitle="新しいパスワード（6文字以上）を入力してください"
           maxWidth={400}
@@ -1286,10 +1293,10 @@ export default function App() {
             <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'flex-end', width: '100%' }}>
               <TouchableOpacity
                 style={styles.cancelModalBtn}
-                onPress={() => setIsUpdatePasswordModalVisible(false)}
+                onPress={handleCancelUpdatePassword} // ◀ キャンセルでも強制ログアウト
                 disabled={isUpdatingPassword}
               >
-                <Text style={styles.cancelModalText}>キャンセル</Text>
+                <Text style={styles.cancelModalText}>キャンセル（ログアウト）</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.submitModalBtn}
