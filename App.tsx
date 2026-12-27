@@ -150,20 +150,31 @@ export default function App() {
   const [resetEmail, setResetEmail] = useState('');
   const [isResetSending, setIsResetSending] = useState(false);
 
+  // 新パスワード更新モーダル用ステート
+  const [isUpdatePasswordModalVisible, setIsUpdatePasswordModalVisible] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+
   // トースト表示関数
   const showToast = (message: string) => {
     setToastMessage(message);
     setTimeout(() => setToastMessage(null), 1500);
   };
 
+  // 初回ロード時にセッションを取得
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    // 認証状態の変化を監視
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
+      // リカバリーリンク経由で戻ってきた時に新パスワード入力モーダルを開く
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsUpdatePasswordModalVisible(true);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -768,6 +779,49 @@ export default function App() {
     }
   };
 
+  // 新パスワード確定ハンドラー
+  const handleUpdatePassword = async () => {
+    if (newPassword.trim().length < 6) {
+      setConfirmConfig({
+        visible: true,
+        title: '入力エラー',
+        message: '新しいパスワードは6文字以上で入力してください。',
+        confirmText: '閉じる',
+        onConfirm: () => setConfirmConfig((prev) => ({ ...prev, visible: false })),
+      });
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword.trim() });
+
+      if (error) {
+        setConfirmConfig({
+          visible: true,
+          title: '更新エラー',
+          message: error.message,
+          confirmText: '閉じる',
+          onConfirm: () => setConfirmConfig((prev) => ({ ...prev, visible: false })),
+        });
+      } else {
+        setIsUpdatePasswordModalVisible(false);
+        setNewPassword('');
+        showToast('🔒 パスワードを正常に変更しました！');
+      }
+    } catch (e: any) {
+      setConfirmConfig({
+        visible: true,
+        title: '通信エラー',
+        message: e.message || '予期せぬエラーが発生しました。',
+        confirmText: '閉じる',
+        onConfirm: () => setConfirmConfig((prev) => ({ ...prev, visible: false })),
+      });
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
   // Googleログインハンドラー（Web環境はカレントオリジンへリダイレクト）
   const handleGoogleSignIn = async () => {
     setAuthError('');
@@ -1183,7 +1237,7 @@ export default function App() {
           onSave={handleSaveWeeklyGoal}
         />
 
-        {/* ◀ 追加：パスワード再設定申請モーダル（BaseModalを流用） */}
+        {/* パスワード再設定申請モーダル（BaseModalを流用） */}
         <BaseModal
           visible={isResetModalVisible}
           onClose={() => setIsResetModalVisible(false)}
@@ -1218,6 +1272,47 @@ export default function App() {
             onChangeText={setResetEmail}
             autoCapitalize="none"
             keyboardType="email-address"
+            autoFocus
+          />
+        </BaseModal>
+        {/* パスワード更新モーダル（BaseModalを流用） */}
+        <BaseModal
+          visible={isUpdatePasswordModalVisible}
+          onClose={() => setIsUpdatePasswordModalVisible(false)}
+          title="🔒 新しいパスワードの設定"
+          subtitle="新しいパスワード（6文字以上）を入力してください"
+          maxWidth={400}
+          footerButtons={
+            <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'flex-end', width: '100%' }}>
+              <TouchableOpacity
+                style={styles.cancelModalBtn}
+                onPress={() => setIsUpdatePasswordModalVisible(false)}
+                disabled={isUpdatingPassword}
+              >
+                <Text style={styles.cancelModalText}>キャンセル</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.submitModalBtn}
+                onPress={handleUpdatePassword}
+                disabled={isUpdatingPassword}
+              >
+                <Text style={styles.submitModalText}>
+                  {isUpdatingPassword ? '更新中...' : 'パスワードを変更'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          }
+        >
+          <Text style={styles.inputLabel}>新しいパスワード：</Text>
+          <TextInput
+            style={styles.authInput}
+            placeholder="••••••••"
+            placeholderTextColor="#94a3b8"
+            value={newPassword}
+            onChangeText={setNewPassword}
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry
             autoFocus
           />
         </BaseModal>
